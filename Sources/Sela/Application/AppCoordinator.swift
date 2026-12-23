@@ -51,6 +51,7 @@ final class AppCoordinator {
 
     private func bindPlatformEvents() {
         macOSService.onTick = { [weak self] in self?.viewModel.tick() }
+        macOSService.onSleep = { [weak self] in self?.viewModel.prepareForSleep() }
         macOSService.onWake = { [weak self] in self?.viewModel.restartAfterWake() }
         macOSService.onScreenChange = { [weak self] in self?.islandController.screenChanged() }
     }

@@ -12,6 +12,8 @@ public final class ReminderEngine {
     public var onReminder: (() -> Void)?
 
     private var pausedSeconds: TimeInterval = 0
+    private var isSnoozed = false
+    private var isSleeping = false
     private let now: () -> Date
 
     public init(intervalMinutes: Int = 30, now: @escaping () -> Date = Date.init) {
@@ -31,6 +33,7 @@ public final class ReminderEngine {
     public var isShowingReminder: Bool { state == .reminding || isPreviewing }
 
     public func start() {
+        if state != .paused { isSnoozed = false }
         let duration = state == .paused ? pausedSeconds : TimeInterval(intervalMinutes * 60)
         deadline = now().addingTimeInterval(duration)
         state = .running
@@ -49,15 +52,18 @@ public final class ReminderEngine {
 
     public func setInterval(minutes: Int) {
         intervalMinutes = min(180, max(1, minutes))
+        isSnoozed = false
         if state == .running { deadline = now().addingTimeInterval(TimeInterval(intervalMinutes * 60)) }
         if state == .paused { pausedSeconds = TimeInterval(intervalMinutes * 60) }
         onChange?()
     }
 
     public func tick() {
+        guard !isSleeping else { return }
         if state == .running, let deadline, now() >= deadline {
             state = .reminding
             self.deadline = nil
+            isSnoozed = false
             isPreviewing = false
             onReminder?()
         }
@@ -82,12 +88,18 @@ public final class ReminderEngine {
         guard state == .reminding else { return }
         isPreviewing = false
         deadline = now().addingTimeInterval(5 * 60)
+        isSnoozed = true
         state = .running
         onChange?()
     }
 
+    /// Ticks can arrive before the wake notification, so they are ignored until `restartAfterWake()`.
+    public func prepareForSleep() { isSleeping = true }
+
+    /// Restarts the interval, except for a snoozed reminder, which keeps its original deadline.
     public func restartAfterWake() {
-        guard state == .running else { return }
+        isSleeping = false
+        guard state == .running, !isSnoozed else { return }
         deadline = now().addingTimeInterval(TimeInterval(intervalMinutes * 60))
         onChange?()
     }

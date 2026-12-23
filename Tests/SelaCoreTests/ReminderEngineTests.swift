@@ -87,6 +87,48 @@ struct ReminderEngineTests {
         #expect(engine.remaining == 1_800)
     }
 
+    @Test func wakeKeepsSnoozedDeadlineEvenAfterPauseAndResume() {
+        var now = Date(timeIntervalSince1970: 1_000)
+        let engine = ReminderEngine(now: { now })
+        engine.start()
+        now = now.addingTimeInterval(1_800)
+        engine.tick()
+        engine.snooze()
+        now = now.addingTimeInterval(60)
+        engine.prepareForSleep()
+        engine.restartAfterWake()
+        #expect(engine.remaining == 240)
+        engine.pause()
+        engine.start()
+        engine.restartAfterWake()
+        #expect(engine.remaining == 240)
+        now = now.addingTimeInterval(240)
+        engine.tick()
+        #expect(engine.state == .reminding)
+        engine.acknowledge()
+        now = now.addingTimeInterval(60)
+        engine.restartAfterWake()
+        #expect(engine.remaining == 1_800)
+    }
+
+    @Test func tickBeforeWakeNotificationDoesNotFireReminder() {
+        var now = Date(timeIntervalSince1970: 1_000)
+        let engine = ReminderEngine(now: { now })
+        var count = 0
+        engine.onReminder = { count += 1 }
+        engine.start()
+        engine.prepareForSleep()
+        now = now.addingTimeInterval(7_200)
+        engine.tick()
+        #expect(engine.state == .running)
+        engine.restartAfterWake()
+        #expect(engine.remaining == 1_800)
+        #expect(count == 0)
+        now = now.addingTimeInterval(1_800)
+        engine.tick()
+        #expect(count == 1)
+    }
+
     @Test func deadlineDuringPreviewBecomesRealReminder() {
         var now = Date(timeIntervalSince1970: 1_000)
         let engine = ReminderEngine(intervalMinutes: 1, now: { now })

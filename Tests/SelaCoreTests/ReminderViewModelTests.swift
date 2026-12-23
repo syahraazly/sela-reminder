@@ -76,6 +76,43 @@ struct ReminderViewModelTests {
         #expect(!viewModel.settings.hasInputError)
     }
 
+    @Test func invalidInputDoesNotBlockPauseOrAcknowledgement() {
+        var now = Date(timeIntervalSince1970: 1_000)
+        let viewModel = ReminderViewModel(preferences: MemoryReminderPreferences(), now: { now })
+        var requests = 0
+        viewModel.onRequestSettings = { _ in requests += 1 }
+        viewModel.toggleTimer()
+        viewModel.commitInterval("abc")
+        viewModel.toggleTimer()
+        #expect(viewModel.state == .paused)
+        #expect(viewModel.settings.hasInputError)
+        #expect(requests == 0)
+        viewModel.toggleTimer()
+        #expect(viewModel.state == .paused)
+        #expect(requests == 1)
+        viewModel.commitInterval("30")
+        viewModel.toggleTimer()
+        now = now.addingTimeInterval(1_800)
+        viewModel.tick()
+        viewModel.commitInterval("abc")
+        viewModel.toggleTimer()
+        #expect(viewModel.state == .running)
+        #expect(viewModel.remaining == 1_800)
+        #expect(requests == 1)
+    }
+
+    @Test func acknowledgingOutsideIslandCollapsesIt() {
+        var now = Date(timeIntervalSince1970: 1_000)
+        let viewModel = ReminderViewModel(preferences: MemoryReminderPreferences(), now: { now })
+        viewModel.toggleTimer()
+        now = now.addingTimeInterval(1_800)
+        viewModel.tick()
+        viewModel.toggleIsland()
+        viewModel.toggleTimer()
+        #expect(viewModel.state == .running)
+        #expect(!viewModel.island.isExpanded)
+    }
+
     @Test func previewAndIslandExpansionPreserveTheRunningDeadline() {
         let viewModel = ReminderViewModel(preferences: MemoryReminderPreferences())
         viewModel.toggleTimer()

@@ -146,7 +146,10 @@ public final class ReminderViewModel {
     }
 
     public func toggleTimer() {
-        guard commitInterval() else { onRequestSettings?(true); return }
+        let isStarting = engine.state == .idle || engine.state == .paused
+        // Invalid input only blocks starting; pausing and acknowledging must always work.
+        if !commitInterval() && isStarting { onRequestSettings?(true); return }
+        if engine.isShowingReminder { userExpandedIsland = false }
         switch engine.state {
         case .idle, .paused: engine.start()
         case .running: engine.pause()
@@ -165,6 +168,7 @@ public final class ReminderViewModel {
     }
 
     public func tick() { engine.tick() }
+    public func prepareForSleep() { engine.prepareForSleep() }
     public func restartAfterWake() { engine.restartAfterWake() }
     public func preview() { engine.preview() }
 
