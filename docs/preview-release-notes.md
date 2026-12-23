@@ -1,11 +1,11 @@
 Sela adalah pengingat duduk tegak atau minum air putih, timer pomodoro, dan kontrol Spotify di area island MacBook.
 
-Yang baru di 1.2.0:
+Yang baru di 1.3.0:
 
-- Tombol pengaturan (ikon gerigi) di island yang terbuka. Timer dan musik tetap jalan saat pengaturan dibuka.
-- Lebar minimum island terbuka sedikit lebih besar supaya tombolnya tidak tertutup notch.
+- Island bisa diseret ke mana saja di dalam satu layar supaya tidak menutupi aplikasi lain. Posisinya tersimpan.
+- Seret island ke dekat tengah atas layar untuk menempelkannya lagi, atau klik Reset di pengaturan.
 
-Sejak 1.1.0: pomodoro dengan alarm, musik dan lirik Spotify, serta island yang bisa diseret untuk mengubah ukurannya.
+Sejak 1.2.0: tombol pengaturan (ikon gerigi) di island yang terbuka, tanpa menghentikan timer.
 
 Cara memasang:
 

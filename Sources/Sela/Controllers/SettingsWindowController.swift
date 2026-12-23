@@ -47,7 +47,7 @@ final class SettingsWindowController: NSObject, NSTextFieldDelegate {
     func render() {
         contentView.render(viewModel.settings)
         pomodoroController.render()
-        optionsView.render(hasCustomSize: island.hasCustomSize, lyricsEnabled: lyrics.isEnabled, lyricsStatus: lyrics.status)
+        optionsView.render(hasCustomLayout: island.hasCustomLayout, lyricsEnabled: lyrics.isEnabled, lyricsStatus: lyrics.status)
     }
 
     func select(_ tab: Tab) {
@@ -78,7 +78,7 @@ final class SettingsWindowController: NSObject, NSTextFieldDelegate {
         tabButtons = placeSegments(Tab.allCases.map(\.title), in: rootView, x: 280, y: 20, width: 208)
         place(optionsView, in: rootView, 0, SettingsGrid.contentHeight, SettingsGrid.width, IslandOptionsView.height)
         optionsView.resetButton.target = self
-        optionsView.resetButton.action = #selector(resetIslandSize(_:))
+        optionsView.resetButton.action = #selector(resetIsland(_:))
         optionsView.lyricsButton.target = self
         optionsView.lyricsButton.action = #selector(toggleLyrics(_:))
         optionsView.quitButton.target = NSApp
@@ -139,7 +139,7 @@ final class SettingsWindowController: NSObject, NSTextFieldDelegate {
 
     @objc private func toggleLyrics(_ sender: NSButton) { lyrics.setEnabled(sender.state == .on) }
 
-    @objc private func resetIslandSize(_ sender: Any?) { island.resetSize() }
+    @objc private func resetIsland(_ sender: Any?) { island.resetLayout() }
 
     @objc private func selectPreset(_ sender: ActionButton) {
         window.makeFirstResponder(sender)

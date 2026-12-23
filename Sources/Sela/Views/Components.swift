@@ -289,18 +289,66 @@ final class SettingsWindow: NSWindow {
 @MainActor
 final class IslandPanel: NSPanel {
     var onEscape: (() -> Void)?
+    /// Points are in screen coordinates, because the panel itself moves.
+    var canMove: ((NSPoint) -> Bool)?
+    var onMoveBegan: ((NSPoint) -> Void)?
+    var onMoved: ((NSPoint) -> Void)?
+    var onMoveEnded: (() -> Void)?
+    var pointerLocation: () -> NSPoint = { NSEvent.mouseLocation }
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
     override func cancelOperation(_ sender: Any?) { onEscape?() }
+
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .leftMouseDown, !event.modifierFlags.contains(.control),
+           canMove?(event.locationInWindow) == true {
+            if !trackMove() { click(at: event.locationInWindow) }
+            return
+        }
+        super.sendEvent(event)
+    }
+
+    /// Buttons cover most of the island, so a press waits here until it turns out to be a click or a drag.
+    private func trackMove() -> Bool {
+        let start = pointerLocation()
+        var isMoving = false
+        while let event = nextEvent(matching: [.leftMouseDragged, .leftMouseUp]) {
+            let point = pointerLocation()
+            if !isMoving && hypot(point.x - start.x, point.y - start.y) > 4 {
+                isMoving = true
+                onMoveBegan?(start)
+            }
+            if isMoving { onMoved?(point) }
+            guard event.type == .leftMouseUp else { continue }
+            if isMoving { onMoveEnded?() }
+            return isMoving
+        }
+        return false
+    }
+
+    /// The press was already consumed, and events put back in the queue do not reliably reach a button.
+    private func click(at point: NSPoint) {
+        guard let contentView else { return }
+        makeKey()
+        let target = contentView.hitTest(contentView.superview?.convert(point, from: nil) ?? point)
+        (target as? NSButton)?.performClick(nil)
+    }
 }
 
 @MainActor
 class IslandSurface: NSView {
+    /// Away from the top edge of the screen, all corners are round.
+    var isFloating = false { didSet { if isFloating != oldValue { needsDisplay = true } } }
     override var isFlipped: Bool { true }
     override func draw(_ dirtyRect: NSRect) {
         let w = bounds.width
         let h = bounds.height
         let r: CGFloat = min(24, h / 2)
+        NSColor.black.setFill()
+        if isFloating {
+            NSBezierPath(roundedRect: bounds, xRadius: r, yRadius: r).fill()
+            return
+        }
         let path = NSBezierPath()
         path.move(to: .zero)
         path.line(to: NSPoint(x: w, y: 0))
@@ -313,7 +361,6 @@ class IslandSurface: NSView {
                    controlPoint1: NSPoint(x: r * 0.45, y: h),
                    controlPoint2: NSPoint(x: 0, y: h - r * 0.45))
         path.close()
-        NSColor.black.setFill()
         path.fill()
     }
 }

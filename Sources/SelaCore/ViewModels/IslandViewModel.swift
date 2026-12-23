@@ -37,6 +37,25 @@ public final class IslandViewModel {
         size(expanded: true) != IslandSize() || size(expanded: false) != IslandSize()
     }
 
+    public var position: IslandPosition { preferences.position }
+
+    /// Close to its default place the island snaps back, so it lines up with the notch again.
+    public func move(to position: IslandPosition) {
+        var position = position
+        if position.y < 12 { position.y = 0 }
+        if position.y == 0 && abs(position.x) < 40 { position.x = 0 }
+        guard position != preferences.position else { return }
+        preferences.position = position
+        onChange?()
+    }
+
+    public var hasCustomLayout: Bool { hasCustomSize || position != IslandPosition() }
+
+    public func resetLayout() {
+        preferences.position = IslandPosition()
+        resetSize()
+    }
+
     public func resetSize() {
         preferences.expandedSize = IslandSize()
         preferences.compactSize = IslandSize()

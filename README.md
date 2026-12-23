@@ -27,6 +27,7 @@ Built with **Swift** and **AppKit**, without third-party dependencies.
 - Show synced lyrics line by line.
 
 **Island**
+- Drag it anywhere on the screen. It snaps back near the top center.
 - Drag the left, right, or bottom edge to resize it. The open and closed island keep separate sizes.
 
 > **Note:** Sela uses time-based reminders. It does not track your actual posture, access your camera, or monitor your water consumption.
@@ -102,6 +103,7 @@ For more information, refer to [Apple's official guide](https://support.apple.co
 | To do this | Do this |
 | --- | --- |
 | Open or close the island | Click it |
+| Move the island | Drag it. Drop it near the top center to put it back |
 | Resize the island | Drag its left, right, or bottom edge |
 | Open settings | Open the island and click the gear. Timers keep running |
 | Quit Sela | Open the island and click **Keluar** |
@@ -163,8 +165,8 @@ The generated files will appear in the `dist/` directory:
 ```text
 dist/
 ├── Sela.app
-├── Sela-1.2.0-universal-preview.dmg
-└── Sela-1.2.0-universal-preview.dmg.sha256
+├── Sela-1.3.0-universal-preview.dmg
+└── Sela-1.3.0-universal-preview.dmg.sha256
 ```
 
 File names may vary depending on the application version and supported architectures.

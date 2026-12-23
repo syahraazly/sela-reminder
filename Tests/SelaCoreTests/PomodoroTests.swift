@@ -174,6 +174,22 @@ struct PomodoroTests {
         #expect(!test.island.hasCustomSize)
     }
 
+    @Test func movedIslandSnapsBackNearTheTopCenter() {
+        let test = Fixture()
+        test.island.move(to: IslandPosition(x: 200, y: 90))
+        #expect(test.islandPreferences.position == IslandPosition(x: 200, y: 90))
+        #expect(test.island.hasCustomLayout)
+        test.island.move(to: IslandPosition(x: 200, y: 5))
+        #expect(test.island.position == IslandPosition(x: 200, y: 0))
+        test.island.move(to: IslandPosition(x: 20, y: 60))
+        #expect(test.island.position == IslandPosition(x: 20, y: 60))
+        test.island.move(to: IslandPosition(x: 20, y: 5))
+        #expect(!test.island.hasCustomLayout)
+        test.island.move(to: IslandPosition(x: -300, y: 40))
+        test.island.resetLayout()
+        #expect(test.island.position == IslandPosition())
+    }
+
     @Test func trackButtonsAppearOnlyWhileMusicPlays() {
         let test = Fixture(link: Self.link)
         var changes: [String] = []
@@ -356,6 +372,7 @@ private final class MemoryPomodoroPreferences: PomodoroPreferencesStore {
 private final class MemoryIslandPreferences: IslandPreferencesStore {
     var compactSize = IslandSize()
     var expandedSize = IslandSize()
+    var position = IslandPosition()
     var lyricsEnabled = false
 }
 

@@ -119,9 +119,17 @@ PASS: Corner buttons fit the open island: small
 PASS: Island settings button opens the matching tab
 PASS: Opening settings keeps the timer running and closes the island
 PASS: Island never exceeds the screen
-PASS: Island size persists
+PASS: Open island can be moved
+PASS: Closing the island keeps it where it was moved
+PASS: Moved island stays on screen
+PASS: Opening near a corner stays on screen
+PASS: Island snaps back to the top center
+PASS: Dragging on a button moves the island without pressing it
+PASS: A click still opens the island
+PASS: A click presses the button under the pointer once
+PASS: Island size and position persist
 PASS: Quit button shows only when open
-PASS: Reset restores the default size
+PASS: Reset restores the default size and position
 PASS: Lyrics checkbox enables and persists lyrics
 PASS: Island keeps its height without lyrics
 PASS: Spotify playback is parsed

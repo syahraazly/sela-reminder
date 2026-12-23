@@ -10,6 +10,8 @@ final class IslandWindowController: NSObject {
     private let animationsEnabled: Bool
     private var lastExpanded: Bool?
     private var resize: Resize?
+    /// From the pointer to the top center of the island.
+    private var moveOffset: NSSize?
     private var openedAt = Date.distantPast
 
     init(viewModel: IslandViewModel, isOffscreen: Bool, animationsEnabled: Bool) {
@@ -32,6 +34,13 @@ final class IslandWindowController: NSObject {
         contentView.onResizeBegan = { [weak self] in self?.beginResize($0, at: $1) }
         contentView.onResizeMoved = { [weak self] in self?.continueResize(to: $0) }
         contentView.onResizeEnded = { [weak self] in self?.endResize() }
+        panel.canMove = { [weak self] in
+            guard let view = self?.contentView else { return false }
+            return view.resizeEdges(at: view.convert($0, from: nil)).isEmpty
+        }
+        panel.onMoveBegan = { [weak self] in self?.beginMove(at: $0) }
+        panel.onMoved = { [weak self] in self?.continueMove(to: $0) }
+        panel.onMoveEnded = { [weak self] in self?.endMove() }
         for button in [contentView.leftButton, contentView.rightButton] {
             button.target = self
             button.action = #selector(toggle(_:))
@@ -52,11 +61,11 @@ final class IslandWindowController: NSObject {
 
     func render() {
         guard let metrics = metrics() else { panel.orderOut(nil); return }
-        let (screenFrame, topBand, state) = (metrics.screenFrame, metrics.topBand, viewModel.state)
+        let (topBand, state) = (metrics.topBand, viewModel.state)
         let layout = layout(state, metrics: metrics)
         let size = layout.size
-        let frame = NSRect(x: screenFrame.midX - size.width / 2,
-                           y: screenFrame.maxY - size.height, width: size.width, height: size.height)
+        let frame = Self.frame(size: size, position: viewModel.position, metrics: metrics)
+        contentView.isFloating = frame.maxY < metrics.screenFrame.maxY
         let shouldAnimate = lastExpanded != nil && lastExpanded != state.isExpanded && animationsEnabled
             && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         if panel.frame != frame {
@@ -79,6 +88,8 @@ final class IslandWindowController: NSObject {
         let screenFrame: NSRect
         let topBand: CGFloat
         let notchWidth: CGFloat
+        /// Nil on screens without a camera housing.
+        let notch: NSRect?
         var maximumWidth: CGFloat { screenFrame.width - 24 }
     }
 
@@ -96,10 +107,44 @@ final class IslandWindowController: NSObject {
         guard screen != nil || isOffscreen else { return nil }
         let left = screen?.auxiliaryTopLeftArea ?? .zero
         let right = screen?.auxiliaryTopRightArea ?? .zero
-        return Metrics(screenFrame: screen?.frame ?? NSRect(x: 0, y: 0, width: 1512, height: 982),
+        let frame = screen?.frame ?? NSRect(x: 0, y: 0, width: 1512, height: 982)
+        let inset = screen?.safeAreaInsets.top ?? 0
+        let notch = left.isEmpty || right.isEmpty || inset == 0 ? nil
+            : NSRect(x: left.maxX, y: frame.maxY - inset, width: right.minX - left.maxX, height: inset)
+        return Metrics(screenFrame: frame,
                        topBand: max(34, screen?.safeAreaInsets.top ?? 0),
-                       notchWidth: left.isEmpty || right.isEmpty ? 180 : max(180, right.minX - left.maxX))
+                       notchWidth: left.isEmpty || right.isEmpty ? 180 : max(180, right.minX - left.maxX),
+                       notch: notch)
     }
+
+    /// Keeps the whole island on screen, and off the notch unless it is centered around it.
+    private static func frame(size: NSSize, position: IslandPosition, metrics: Metrics) -> NSRect {
+        let screen = metrics.screenFrame
+        var frame = NSRect(x: screen.midX + position.x - size.width / 2, y: screen.maxY - position.y - size.height,
+                           width: size.width, height: size.height)
+        frame.origin.x = min(max(frame.minX, screen.minX), screen.maxX - size.width)
+        frame.origin.y = min(max(frame.minY, screen.minY), screen.maxY - size.height)
+        if position != IslandPosition(), let notch = metrics.notch, frame.intersects(notch) {
+            frame.origin.y = notch.minY - size.height
+        }
+        return frame
+    }
+
+    func beginMove(at point: NSPoint) {
+        moveOffset = NSSize(width: panel.frame.midX - point.x, height: panel.frame.maxY - point.y)
+    }
+
+    func continueMove(to point: NSPoint) {
+        guard let moveOffset, let metrics = metrics() else { return }
+        let screen = metrics.screenFrame
+        // Saving a place that fits means the island follows as soon as the pointer turns back.
+        let halfWidth = panel.frame.width / 2
+        let x = min(max(point.x + moveOffset.width, screen.minX + halfWidth), screen.maxX - halfWidth)
+        let top = min(max(point.y + moveOffset.height, screen.minY + panel.frame.height), screen.maxY)
+        viewModel.move(to: IslandPosition(x: x - screen.midX, y: screen.maxY - top))
+    }
+
+    func endMove() { moveOffset = nil }
 
     /// Width and height are free; text and buttons grow only as far as both allow.
     private func layout(_ state: IslandViewState, metrics: Metrics) -> IslandView.Layout {

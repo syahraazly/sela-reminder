@@ -391,12 +391,63 @@ final class SmokeTestRunner {
         island.open()
         drag(.right, 5_000, 0)
         check(NSScreen.main.map { panel.frame.width <= $0.frame.width } ?? true, "Island never exceeds the screen")
+        coordinator.island.resetSize()
+        let screen = NSScreen.main?.frame ?? NSRect(x: 0, y: 0, width: 1512, height: 982)
+        func move(_ x: CGFloat, _ y: CGFloat) {
+            island.beginMove(at: .zero)
+            for step in 1...10 { island.continueMove(to: NSPoint(x: x * CGFloat(step) / 10, y: y * CGFloat(step) / 10)) }
+            island.endMove()
+        }
+        let docked = panel.frame
+        move(150, -200)
+        check(near(panel.frame.midX, docked.midX + 150) && near(panel.frame.maxY, docked.maxY - 200)
+              && panel.frame.size == docked.size && view.isFloating, "Open island can be moved")
+        try shoot("moved-open")
+        coordinator.island.close()
+        check(near(panel.frame.midX, docked.midX + 150) && near(panel.frame.maxY, docked.maxY - 200),
+              "Closing the island keeps it where it was moved")
+        try shoot("moved-compact")
+        move(9_000, -9_000)
+        check(near(panel.frame.maxX, screen.maxX) && near(panel.frame.minY, screen.minY), "Moved island stays on screen")
+        island.open()
+        check(screen.insetBy(dx: -1, dy: -1).contains(panel.frame), "Opening near a corner stays on screen")
+        coordinator.island.close()
+        coordinator.island.move(to: IslandPosition(x: 30, y: 8))
+        check(near(panel.frame.midX, docked.midX) && panel.frame.maxY == docked.maxY && !view.isFloating,
+              "Island snaps back to the top center")
+
+        // Real events through the panel: a press is a click, unless the pointer moves first.
+        func press(at point: NSPoint, pointers: [NSPoint]) {
+            func event(_ type: NSEvent.EventType) -> NSEvent? {
+                NSEvent.mouseEvent(with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                   windowNumber: panel.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)
+            }
+            guard let down = event(.leftMouseDown), let dragged = event(.leftMouseDragged), let up = event(.leftMouseUp) else { return }
+            var remaining = pointers
+            panel.pointerLocation = { remaining.count > 1 ? remaining.removeFirst() : remaining[0] }
+            for _ in 0..<max(0, pointers.count - 2) { NSApp.postEvent(dragged, atStart: false) }
+            NSApp.postEvent(up, atStart: false)
+            panel.sendEvent(down)
+            panel.pointerLocation = { NSEvent.mouseLocation }
+        }
+        let title = view.convert(NSPoint(x: view.leftButton.frame.midX, y: view.leftButton.frame.midY), to: nil)
+        press(at: title, pointers: [.zero, NSPoint(x: 0, y: -40), NSPoint(x: 0, y: -90)])
+        check(near(panel.frame.maxY, docked.maxY - 90) && !coordinator.island.state.isExpanded,
+              "Dragging on a button moves the island without pressing it")
+        press(at: title, pointers: [.zero, NSPoint(x: 1, y: 1)])
+        check(coordinator.island.state.isExpanded && near(panel.frame.maxY, docked.maxY - 90), "A click still opens the island")
+        let primary = view.convert(NSPoint(x: view.primaryButton.frame.midX, y: view.primaryButton.frame.midY), to: nil)
+        press(at: primary, pointers: [.zero, .zero])
+        check(coordinator.pomodoro.state == .paused, "A click presses the button under the pointer once")
+        coordinator.island.close()
         coordinator.pomodoro.stop()
         drag([.right, .bottom], -300, -100)
-        check(preferences.object(forKey: "islandExpandedWidth") != nil, "Island size persists")
+        check(preferences.object(forKey: "islandExpandedWidth") != nil
+              && UserDefaultsIslandPreferences(defaults: preferences).position.y == 90, "Island size and position persist")
         coordinator.settingsController.optionsView.resetButton.performClick(nil)
         check(coordinator.island.state.isExpanded == !view.quitButton.isHidden, "Quit button shows only when open")
-        check(!coordinator.island.hasCustomSize && near(panel.frame.width, compact.width), "Reset restores the default size")
+        check(!coordinator.island.hasCustomLayout && near(panel.frame.width, compact.width)
+              && panel.frame.maxY == compact.maxY, "Reset restores the default size and position")
         return results
     }
 

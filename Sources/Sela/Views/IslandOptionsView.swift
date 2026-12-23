@@ -15,9 +15,9 @@ final class IslandOptionsView: SurfaceView {
         super.init(fill: Palette.background)
         let x = SettingsGrid.controlX
         place(SurfaceView(fill: Palette.surface), in: self, SettingsGrid.margin, 0, 456, 1)
-        placeRowLabel("Ukuran island", in: self, y: 12)
-        place(label("Seret tepi island", color: Palette.secondary), in: self, x, 21, 180, 20)
-        resetButton.setAccessibilityLabel("Reset ukuran island")
+        placeRowLabel("Letak dan ukuran", in: self, y: 12)
+        place(label("Seret island atau tepinya", color: Palette.secondary), in: self, x, 21, 180, 20)
+        resetButton.setAccessibilityLabel("Reset letak dan ukuran island")
         place(resetButton, in: self, 408, 14, 80, 30)
         placeRowLabel("Lirik lagu", in: self, y: 54)
         lyricsButton.setButtonType(.switch)
@@ -33,9 +33,9 @@ final class IslandOptionsView: SurfaceView {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is unavailable") }
 
-    func render(hasCustomSize: Bool, lyricsEnabled: Bool, lyricsStatus: String) {
-        resetButton.isEnabled = hasCustomSize
-        resetButton.alphaValue = hasCustomSize ? 1 : 0.45
+    func render(hasCustomLayout: Bool, lyricsEnabled: Bool, lyricsStatus: String) {
+        resetButton.isEnabled = hasCustomLayout
+        resetButton.alphaValue = hasCustomLayout ? 1 : 0.45
         lyricsButton.state = lyricsEnabled ? .on : .off
         lyricsStatusLabel.stringValue = lyricsEnabled ? lyricsStatus : "Judul lagu dikirim ke lrclib.net"
     }

@@ -11,10 +11,22 @@ public struct IslandSize: Equatable, Sendable {
     }
 }
 
+/// Points from the default place at the top center of the screen. `y` grows downwards.
+public struct IslandPosition: Equatable, Sendable {
+    public var x: Double
+    public var y: Double
+
+    public init(x: Double = 0, y: Double = 0) {
+        self.x = x
+        self.y = y
+    }
+}
+
 @MainActor
 public protocol IslandPreferencesStore: AnyObject {
     var compactSize: IslandSize { get set }
     var expandedSize: IslandSize { get set }
+    var position: IslandPosition { get set }
     var lyricsEnabled: Bool { get set }
 }
 
@@ -32,6 +44,14 @@ public final class UserDefaultsIslandPreferences: IslandPreferencesStore {
     public var expandedSize: IslandSize {
         get { size("islandExpanded") }
         set { save(newValue, "islandExpanded") }
+    }
+
+    public var position: IslandPosition {
+        get { IslandPosition(x: defaults.double(forKey: "islandPositionX"), y: defaults.double(forKey: "islandPositionY")) }
+        set {
+            defaults.set(newValue.x, forKey: "islandPositionX")
+            defaults.set(newValue.y, forKey: "islandPositionY")
+        }
     }
 
     public var lyricsEnabled: Bool {
