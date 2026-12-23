@@ -1,4 +1,3 @@
-INFO: Offscreen AppKit run. Physical display, menu bar, Spaces, and fullscreen placement require an interactive desktop check.
 PASS: First launch is idle
 PASS: Default interval is 30 minutes
 PASS: Settings window uses the Sela name
@@ -22,6 +21,7 @@ PASS: Reject invalid interval '999999999999999999999'
 PASS: Custom interval applies
 PASS: Custom interval persists
 PASS: Start button starts timer
+PASS: Starting the timer closes settings
 PASS: Preview opens reminder
 PASS: Posture preview shows the actual reminder message
 PASS: Preview preserves scheduled deadline
@@ -30,6 +30,7 @@ PASS: Preview settings button requests settings
 PASS: Close preview preserves running timer
 PASS: Closing preview preserves deadline
 PASS: Pause button pauses timer
+PASS: Pausing keeps settings open
 PASS: Resume button resumes timer
 PASS: Resume preserves remaining seconds
 PASS: Sound checkbox enables and persists sound
@@ -75,4 +76,60 @@ PASS: Water reminder offers matching acknowledgement
 PASS: Water acknowledgement starts next interval
 PASS: Posture selector restores posture reminder
 PASS: Posture reminder choice persists
+PASS: Pomodoro tab replaces reminder settings
+PASS: Invalid Spotify link shows an error
+PASS: An invalid link keeps settings open
+PASS: Pomodoro start button starts focus
+PASS: Starting focus closes settings
+PASS: Adding a Spotify link enables music
+PASS: Island shows the focus countdown
+PASS: Closed island has clickable track buttons at width 0.75
+PASS: Closed island has clickable track buttons at width 1.0
+PASS: Closed island has clickable track buttons at width 2.0
+PASS: Track buttons work without opening the island
+PASS: Track menu items work
+PASS: Island opens pomodoro controls
+PASS: Goldfish appears, and stays still when animations are off
+PASS: Open island has clickable track buttons
+PASS: Next track keeps the focus session running
+PASS: Track buttons hide when music stops
+PASS: Finished focus starts break and alarm
+PASS: Island button silences the alarm
+PASS: Silencing the alarm collapses the island
+PASS: Goldfish hides with the collapsed island
+PASS: Finished break sounds the alarm
+PASS: Finishing returns the island to reminders
+PASS: Reminder tab restores reminder settings
+PASS: Island edges and corners can be grabbed
+PASS: Grabbing an edge does not press a button
+PASS: Dragging a side widens the closed island only
+PASS: Dragging the bottom edge makes the closed island taller
+PASS: The open island keeps its own size
+PASS: Open island has a quit button
+PASS: Quit ignores the double click that opened the island
+PASS: Open island follows the pointer: wide
+PASS: Quit button fits the open island: wide
+PASS: Open island follows the pointer: tall
+PASS: Quit button fits the open island: tall
+PASS: Open island follows the pointer: large
+PASS: Quit button fits the open island: large
+PASS: Open island stops at a usable minimum
+PASS: Quit button fits the open island: small
+PASS: Island never exceeds the screen
+PASS: Island size persists
+PASS: Quit button shows only when open
+PASS: Reset restores the default size
+PASS: Lyrics checkbox enables and persists lyrics
+PASS: Island keeps its height without lyrics
+PASS: Spotify playback is parsed
+PASS: Island grows to show the lyric
+PASS: Island height stays steady between short and long lyrics at 80%
+PASS: Long lyric is not cut off at 80%
+PASS: Island height stays steady between short and long lyrics at 100%
+PASS: Long lyric is not cut off at 100%
+PASS: Island height stays steady between short and long lyrics at 150%
+PASS: Long lyric is not cut off at 150%
+PASS: Lyrics can be turned off
+PASS: Settings has a quit button
+PASS: Island right-click menu can quit
 PASS: All real reminder controls pass

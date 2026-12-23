@@ -1,4 +1,12 @@
-Sela adalah pengingat duduk tegak atau minum air putih di area island MacBook.
+Sela adalah pengingat duduk tegak atau minum air putih, timer pomodoro, dan kontrol Spotify di area island MacBook.
+
+Yang baru:
+
+- Pomodoro dengan alarm, dan ikan koki ASCII yang berenang selama fokus.
+- Musik Spotify saat fokus, tombol lagu sebelumnya dan berikutnya, serta lirik opsional.
+- Island bisa diseret untuk mengubah ukurannya, dan punya tombol Keluar.
+- Tata letak pengaturan yang lebih ringkas.
+- Perbaikan timer: jeda saat isian salah, tunda setelah Mac tidur, dan island yang tidak menutup.
 
 Cara memasang:
 

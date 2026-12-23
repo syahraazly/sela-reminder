@@ -5,12 +5,14 @@ import SelaCore
 final class IslandWindowController: NSObject {
     let panel: IslandPanel
     let contentView = IslandView()
-    private let viewModel: ReminderViewModel
+    private let viewModel: IslandViewModel
     private let isOffscreen: Bool
     private let animationsEnabled: Bool
     private var lastExpanded: Bool?
+    private var resize: Resize?
+    private var openedAt = Date.distantPast
 
-    init(viewModel: ReminderViewModel, isOffscreen: Bool, animationsEnabled: Bool) {
+    init(viewModel: IslandViewModel, isOffscreen: Bool, animationsEnabled: Bool) {
         self.viewModel = viewModel
         self.isOffscreen = isOffscreen
         self.animationsEnabled = animationsEnabled
@@ -27,10 +29,19 @@ final class IslandWindowController: NSObject {
         panel.isReleasedWhenClosed = false
         panel.contentView = contentView
         panel.onEscape = { [weak self] in self?.close() }
+        contentView.onResizeBegan = { [weak self] in self?.beginResize($0, at: $1) }
+        contentView.onResizeMoved = { [weak self] in self?.continueResize(to: $0) }
+        contentView.onResizeEnded = { [weak self] in self?.endResize() }
         for button in [contentView.leftButton, contentView.rightButton] {
             button.target = self
             button.action = #selector(toggle(_:))
         }
+        contentView.quitButton.target = self
+        contentView.quitButton.action = #selector(quit(_:))
+        contentView.previousButton.target = self
+        contentView.previousButton.action = #selector(previousTrack(_:))
+        contentView.nextButton.target = self
+        contentView.nextButton.action = #selector(nextTrack(_:))
         contentView.primaryButton.target = self
         contentView.primaryButton.action = #selector(performPrimary(_:))
         contentView.secondaryButton.target = self
@@ -38,19 +49,10 @@ final class IslandWindowController: NSObject {
     }
 
     func render() {
-        let screen = NSScreen.screens.first(where: { $0.safeAreaInsets.top > 0 })
-            ?? NSScreen.main ?? NSScreen.screens.first
-        guard screen != nil || isOffscreen else { panel.orderOut(nil); return }
-        let screenFrame = screen?.frame ?? NSRect(x: 0, y: 0, width: 1512, height: 982)
-        let topBand = max(34, screen?.safeAreaInsets.top ?? 0)
-        let left = screen?.auxiliaryTopLeftArea ?? .zero
-        let right = screen?.auxiliaryTopRightArea ?? .zero
-        let notchWidth = left.isEmpty || right.isEmpty ? 180 : max(180, right.minX - left.maxX)
-        let compactWidth = min(screenFrame.width - 24, notchWidth + 156)
-        let expandedWidth = min(screenFrame.width - 24, max(480, compactWidth))
-        let state = viewModel.island
-        let size = NSSize(width: state.isExpanded ? expandedWidth : compactWidth,
-                          height: state.isExpanded ? topBand + 144 : topBand + 4)
+        guard let metrics = metrics() else { panel.orderOut(nil); return }
+        let (screenFrame, topBand, state) = (metrics.screenFrame, metrics.topBand, viewModel.state)
+        let layout = layout(state, metrics: metrics)
+        let size = layout.size
         let frame = NSRect(x: screenFrame.midX - size.width / 2,
                            y: screenFrame.maxY - size.height, width: size.width, height: size.height)
         let shouldAnimate = lastExpanded != nil && lastExpanded != state.isExpanded && animationsEnabled
@@ -63,32 +65,125 @@ final class IslandWindowController: NSObject {
                 }
             } else { panel.setFrame(frame, display: !isOffscreen) }
         }
+        if state.isExpanded && lastExpanded != true { openedAt = Date() }
         lastExpanded = state.isExpanded
-        contentView.render(state, size: size, topBand: topBand)
+        contentView.goldfishView.setAnimating(state.goldfish == .swimming && animationsEnabled
+            && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+        contentView.render(state, layout: layout, topBand: topBand)
         if !isOffscreen { panel.orderFrontRegardless() }
+    }
+
+    private struct Metrics {
+        let screenFrame: NSRect
+        let topBand: CGFloat
+        let notchWidth: CGFloat
+        var maximumWidth: CGFloat { screenFrame.width - 24 }
+    }
+
+    private struct Resize {
+        let edges: IslandView.Edges
+        let expanded: Bool
+        let start: NSPoint
+        let startFrame: NSRect
+        let startSize: IslandSize
+    }
+
+    private func metrics() -> Metrics? {
+        let screen = NSScreen.screens.first(where: { $0.safeAreaInsets.top > 0 })
+            ?? NSScreen.main ?? NSScreen.screens.first
+        guard screen != nil || isOffscreen else { return nil }
+        let left = screen?.auxiliaryTopLeftArea ?? .zero
+        let right = screen?.auxiliaryTopRightArea ?? .zero
+        return Metrics(screenFrame: screen?.frame ?? NSRect(x: 0, y: 0, width: 1512, height: 982),
+                       topBand: max(34, screen?.safeAreaInsets.top ?? 0),
+                       notchWidth: left.isEmpty || right.isEmpty ? 180 : max(180, right.minX - left.maxX))
+    }
+
+    /// Width and height are free; text and buttons grow only as far as both allow.
+    private func layout(_ state: IslandViewState, metrics: Metrics) -> IslandView.Layout {
+        let chosen = viewModel.size(expanded: state.isExpanded)
+        let (fixed, base) = Self.baseWidth(expanded: state.isExpanded, metrics: metrics)
+        let width = min(metrics.maximumWidth, fixed + base * chosen.width)
+        let scale = min((width - fixed) / base, chosen.height)
+        let content = Self.baseHeight(state, metrics: metrics) * chosen.height
+        let lyric = contentView.lyricHeight(state, width: width, scale: scale)
+        let height = (state.isExpanded ? metrics.topBand : 0) + content + lyric
+        return IslandView.Layout(size: NSSize(width: width, height: height), contentHeight: content,
+                                 lyricHeight: lyric, scale: scale)
+    }
+
+    /// The notch part of the closed island cannot shrink, so only the space beside it is resizable.
+    private static func baseWidth(expanded: Bool, metrics: Metrics) -> (fixed: CGFloat, base: CGFloat) {
+        expanded ? (0, 480) : (metrics.notchWidth, 156)
+    }
+
+    private static func baseHeight(_ state: IslandViewState, metrics: Metrics) -> CGFloat {
+        state.isExpanded ? IslandView.expandedHeight(state) : metrics.topBand + 4
+    }
+
+    func beginResize(_ edges: IslandView.Edges, at point: NSPoint) {
+        let expanded = viewModel.state.isExpanded
+        resize = Resize(edges: edges, expanded: expanded, start: point, startFrame: panel.frame,
+                        startSize: viewModel.size(expanded: expanded))
+    }
+
+    func continueResize(to point: NSPoint) {
+        let state = viewModel.state
+        // A reminder or alarm can open the island during a drag; that drag no longer applies.
+        guard let resize, resize.expanded == state.isExpanded, let metrics = metrics() else { return }
+        var size = resize.startSize
+        if resize.edges.contains(.left) || resize.edges.contains(.right) {
+            // The island stays centered, so each side moves by the same amount.
+            let moved = (point.x - resize.start.x) * (resize.edges.contains(.right) ? 2 : -2)
+            let (fixed, base) = Self.baseWidth(expanded: state.isExpanded, metrics: metrics)
+            size.width = (min(metrics.maximumWidth, resize.startFrame.width + moved) - fixed) / base
+        }
+        if resize.edges.contains(.bottom) {
+            size.height += (resize.start.y - point.y) / Self.baseHeight(state, metrics: metrics)
+        }
+        viewModel.resize(size, expanded: state.isExpanded)
+    }
+
+    func endResize() { resize = nil }
+
+    /// Buttons need the menu too, because they handle their own right clicks.
+    func setMenu(_ menu: NSMenu) {
+        contentView.menu = menu
+        for button in [contentView.previousButton, contentView.nextButton, contentView.quitButton] { button.menu = menu }
+        for button in [contentView.leftButton, contentView.rightButton,
+                       contentView.primaryButton, contentView.secondaryButton] { button.menu = menu }
     }
 
     func screenChanged() { lastExpanded = nil; render() }
 
     func open() {
-        viewModel.openIsland()
+        viewModel.open()
         if !isOffscreen { panel.makeKeyAndOrderFront(nil) }
         panel.makeFirstResponder(contentView.primaryButton)
     }
 
     private func close() {
-        viewModel.closeIsland()
+        viewModel.close()
         if panel.isKeyWindow { panel.resignKey() }
     }
 
     @objc private func toggle(_ sender: Any?) {
-        viewModel.toggleIsland()
-        if viewModel.island.isExpanded {
+        viewModel.toggle()
+        if viewModel.state.isExpanded {
             if !isOffscreen { panel.makeKey() }
             panel.makeFirstResponder(contentView.primaryButton)
         }
     }
 
-    @objc private func performPrimary(_ sender: Any?) { viewModel.performIslandPrimaryAction() }
-    @objc private func performSecondary(_ sender: Any?) { viewModel.performIslandSecondaryAction() }
+    var acceptsQuit: Bool { Date().timeIntervalSince(openedAt) > NSEvent.doubleClickInterval }
+
+    /// Opening can bring this button under the pointer, so the second half of a double click must not quit.
+    @objc private func quit(_ sender: Any?) {
+        if acceptsQuit { NSApp.terminate(nil) }
+    }
+
+    @objc private func previousTrack(_ sender: Any?) { viewModel.previousTrack() }
+    @objc private func nextTrack(_ sender: Any?) { viewModel.nextTrack() }
+    @objc private func performPrimary(_ sender: Any?) { viewModel.performPrimaryAction() }
+    @objc private func performSecondary(_ sender: Any?) { viewModel.performSecondaryAction() }
 }

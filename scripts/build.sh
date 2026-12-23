@@ -44,7 +44,7 @@ fi
 if [[ "$signing_identity" == "-" ]]; then
     codesign --force --sign - --timestamp=none "$staged_app"
 else
-    codesign --force --sign "$signing_identity" --options runtime --timestamp "$staged_app"
+    codesign --force --sign "$signing_identity" --options runtime --entitlements scripts/Sela.entitlements --timestamp "$staged_app"
 fi
 codesign --verify --deep --strict "$staged_app"
 plutil -lint "$staged_app/Contents/Info.plist"

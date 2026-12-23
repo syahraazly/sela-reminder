@@ -66,6 +66,16 @@ Satu instance ViewModel dipakai pengaturan, island, dan menu bar agar ketiganya 
 
 **Services:** `UserDefaultsReminderPreferences` mengimplementasikan kontrak preferensi. `MacOSReminderService` menangani Timer, notifikasi wake/perubahan layar, dan suara. `onRequestSettings` dan `onPlayReminderSound` menghubungkan kebutuhan ViewModel ke integrasi macOS tanpa mengimpor AppKit ke core.
 
+## Pomodoro
+
+`PomodoroEngine` menyimpan aturan sesi (idle, focusing, paused, onBreak) dan alarm. `PomodoroViewModel` menyelaraskan musik dan alarm setiap kali state engine berubah, lalu memintanya lewat callback. `SpotifyService` menjalankan AppleScript ke aplikasi Spotify lokal, dan `AlarmService` memutar alarm maksimal 30 detik.
+
+`IslandViewModel` menentukan isi island: alarm pomodoro lebih dulu, lalu pengingat yang jatuh tempo, lalu pomodoro yang berjalan, dan terakhir status pengingat biasa.
+
+## Lirik
+
+Jika diaktifkan, `SpotifyService` membaca lagu dan posisinya tiap 5 detik. `LyricsViewModel` meminta lirik sekali per lagu lewat `LyricsService` (LRCLIB), lalu menghitung baris yang aktif. `AppCoordinator` menjadwalkan render tepat saat baris berikutnya tiba.
+
 ## Lokasi perubahan
 
 | Perubahan | File utama |
@@ -76,6 +86,8 @@ Satu instance ViewModel dipakai pengaturan, island, dan menu bar agar ketiganya 
 | Penyimpanan interval dan suara | `SelaCore/Services/ReminderPreferencesStore.swift` |
 | Layout pengaturan atau island | `Sela/Views/SettingsView.swift`, `IslandView.swift` |
 | Posisi notch dan pengelolaan window | `Sela/Controllers/` |
+| Aturan sesi, musik, dan alarm pomodoro | `SelaCore/Models/PomodoroEngine.swift`, `SelaCore/ViewModels/PomodoroViewModel.swift` |
+| Kontrol Spotify | `Sela/Services/SpotifyService.swift` |
 | Event sistem macOS | `Sela/Services/MacOSReminderService.swift` |
 
 ## Pengujian

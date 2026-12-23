@@ -16,10 +16,17 @@ Design Read: utilitas native macOS untuk pengguna MacBook yang menginginkan peng
 - Ruang 32 poin pada tepi: memisahkan pengaturan dari bingkai window; jarak antarbagian lebih besar daripada jarak label dengan kontrolnya.
 - Bentuk: island berkontur bawah membulat mengikuti notch; panel timer 16 poin dan tombol 8 poin membedakan kelompok informasi dari tindakan.
 - Animasi 0,22 detik: hanya saat island membuka atau menutup, untuk menjelaskan perpindahan dari countdown ke pengingat. Reduce Motion sistem menonaktifkannya.
-- Ikon menu bar `figure.seated.side` untuk duduk dan `drop` untuk minum: SF Symbol mengikuti jenis yang aktif, bukan logo buatan. Tidak ada foto, ilustrasi, statistik, atau testimonial.
+- Ikon menu bar `face.smiling` untuk duduk dan `drop` untuk minum: SF Symbol mengikuti jenis yang aktif, bukan logo buatan. Tidak ada foto, ilustrasi, statistik, atau testimonial.
 - Tanpa ketergantungan jaringan: seluruh tampilan dan state dimuat sinkron dari memori/UserDefaults. Tidak ada loading jaringan yang perlu disimulasikan. State awal menjelaskan timer belum dimulai, dan input interval invalid memiliki pesan pemulihan.
 - Batas platform: aplikasi ini khusus desktop macOS, sehingga breakpoint mobile dan keyboard layar tidak berlaku. Kontrol memakai fokus dan urutan Tab native.
 - Pilihan interval: tanda centang serta label aksesibilitas menyatakan interval yang dipilih, sehingga state tidak bergantung pada warna saja.
 - Render adaptif: permukaan dan tombol custom digambar ulang ketika appearance berubah. Kontrol tombol dan checkbox menerima Tab meskipun pengaturan navigasi keyboard sistem sedang mati.
 - Pemilihan jenis: dua tombol berlabel di atas timer membuat satu pilihan aktif terlihat. Centang dan label aksesibilitas melengkapi warna; kontrol bisa dioperasikan dengan Tab dan keyboard.
 - Panel countdown diringkas menjadi 132 poin dengan digit 56 poin agar pilihan jenis tetap muat pada window 520 × 650 tanpa menambah tinggi window.
+
+## Penataan ulang
+
+- Timer dan tombol Mulai berada dalam satu panel di urutan pertama pada kedua tab, karena memulai timer adalah keputusan utama di jendela ini.
+- Pengaturan memakai satu grid: nama di kiri, kontrol di kolom kanan. Posisi panel dan baris sama di kedua tab.
+- Pilihan yang saling meniadakan digabung menjadi satu kontrol bersegmen. Pilihan aktif dibedakan lewat kontras terang-gelap dan label aksesibilitas, menggantikan tanda centang.
+- Island terbuka menampilkan hitungan waktu sekali saja, dalam ukuran besar dengan digit berlebar tetap. Tombol Keluar menempati pojok kanan yang sebelumnya mengulang waktu.

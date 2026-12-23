@@ -54,8 +54,11 @@ class SurfaceView: NSView {
 
 @MainActor
 final class ActionButton: NSButton {
-    enum Style { case primary, secondary, selected, islandPrimary, islandSecondary, bare }
+    enum Style { case primary, secondary, selected, islandPrimary, islandSecondary, bare, segment }
     var style: Style = .secondary { didSet { needsDisplay = true } }
+    var isLeadingAligned = false { didSet { needsDisplay = true } }
+    /// SF Symbol drawn before the title.
+    var symbolName: String? { didSet { needsDisplay = true } }
 
     init(_ title: String, style: Style = .secondary, target: AnyObject? = nil, action: Selector? = nil) {
         super.init(frame: .zero)
@@ -93,6 +96,7 @@ final class ActionButton: NSButton {
         case .secondary: background = Palette.background; foreground = Palette.text
         case .islandPrimary: background = Palette.islandAccent; foreground = .black
         case .islandSecondary: background = Palette.color(0x202020); foreground = .white
+        case .segment: background = Palette.surface; foreground = Palette.text
         case .bare: background = .black; foreground = .white
         }
         let path = NSBezierPath(roundedRect: bounds.insetBy(dx: 1, dy: 1), xRadius: 8, yRadius: 8)
@@ -108,9 +112,97 @@ final class ActionButton: NSButton {
             .font: font ?? NSFont.systemFont(ofSize: 13), .foregroundColor: foreground
         ]
         let size = text.size(withAttributes: attributes)
-        text.draw(at: NSPoint(x: (bounds.width - size.width) / 2,
+        var textX = isLeadingAligned ? 0 : (bounds.width - size.width) / 2
+        if let icon = icon(color: foreground) {
+            let gap: CGFloat = 3
+            let iconX = isLeadingAligned ? 0 : (bounds.width - icon.size.width - gap - size.width) / 2
+            textX = iconX + icon.size.width + gap
+            icon.draw(in: NSRect(x: iconX, y: (bounds.height - icon.size.height) / 2,
+                                 width: icon.size.width, height: icon.size.height),
+                      from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+        }
+        text.draw(at: NSPoint(x: textX,
                              y: (bounds.height - size.height) / 2), withAttributes: attributes)
     }
+
+    private func icon(color: NSColor) -> NSImage? {
+        guard let symbolName else { return nil }
+        let configuration = NSImage.SymbolConfiguration(pointSize: font?.pointSize ?? 13, weight: .semibold)
+        guard let symbol = NSImage(systemSymbolName: symbolName, accessibilityDescription: nil)?
+            .withSymbolConfiguration(configuration) else { return nil }
+        // Coloring only the drawn shape keeps cut-out details, such as the eyes of a face.
+        return NSImage(size: symbol.size, flipped: false) { rect in
+            symbol.draw(in: rect)
+            color.set()
+            rect.fill(using: .sourceAtop)
+            return true
+        }
+    }
+}
+
+/// Settings share one grid: names on the left, controls in a column on the right.
+@MainActor
+enum SettingsGrid {
+    static let width: CGFloat = 520
+    static let margin: CGFloat = 32
+    static let controlX: CGFloat = 200
+    static let controlWidth: CGFloat = 288
+    static let rowsY: CGFloat = 300
+    static let contentHeight: CGFloat = 516
+}
+
+@MainActor
+func placeRowLabel(_ text: String, in parent: NSView, y: CGFloat) {
+    place(label(text, weight: .medium), in: parent, SettingsGrid.margin, y + 9, 160, 20)
+}
+
+/// A row of joined choices. The caller marks the chosen one with the `selected` style.
+@MainActor
+func placeSegments(_ titles: [String], in parent: NSView, x: CGFloat, y: CGFloat, width: CGFloat) -> [ActionButton] {
+    let height: CGFloat = 34
+    let track = SurfaceView(fill: Palette.surface, radius: 9)
+    place(track, in: parent, x, y, width, height)
+    let segment = (width - 4) / CGFloat(titles.count)
+    return titles.enumerated().map { index, title in
+        let button = ActionButton(title, style: .segment)
+        place(button, in: track, 2 + CGFloat(index) * segment, 2, segment, height - 4)
+        return button
+    }
+}
+
+/// The countdown and its two actions, the first thing to see and use on both tabs.
+@MainActor
+func placeTimerPanel(caption: NSTextField, countdown: NSTextField, status: NSTextField,
+                     primary: ActionButton, secondary: ActionButton, in parent: NSView) {
+    let panel = SurfaceView(fill: Palette.surface, radius: 16)
+    place(panel, in: parent, SettingsGrid.margin, 72, 456, 208)
+    countdown.font = .monospacedDigitSystemFont(ofSize: 56, weight: .medium)
+    for text in [caption, countdown, status] { text.alignment = .center }
+    status.maximumNumberOfLines = 1
+    status.lineBreakMode = .byTruncatingTail
+    place(caption, in: panel, 20, 16, 416, 20)
+    place(countdown, in: panel, 20, 36, 416, 70)
+    place(status, in: panel, 20, 108, 416, 18)
+    place(primary, in: panel, 20, 144, 256, 44)
+    place(secondary, in: panel, 288, 144, 148, 44)
+}
+
+@MainActor
+final class IconButton: NSButton {
+    init(symbol: String, label: String) {
+        super.init(frame: .zero)
+        image = NSImage(systemSymbolName: symbol, accessibilityDescription: label)
+        imagePosition = .imageOnly
+        isBordered = false
+        contentTintColor = .white
+        toolTip = label
+        focusRingType = .exterior
+        setAccessibilityLabel(label)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) is unavailable") }
+    override var acceptsFirstResponder: Bool { true }
+    override var canBecomeKeyView: Bool { isEnabled && !isHiddenOrHasHiddenAncestor }
 }
 
 @MainActor
@@ -135,6 +227,57 @@ func place(_ child: NSView, in parent: NSView, _ x: CGFloat, _ y: CGFloat,
            _ width: CGFloat, _ height: CGFloat) {
     child.frame = NSRect(x: x, y: y, width: width, height: height)
     parent.addSubview(child)
+}
+
+/// Centered, wrapped text that measures and draws with the same layout, so a measured height always fits.
+@MainActor
+final class WrappedTextView: NSView {
+    private static let options: NSString.DrawingOptions = [.usesLineFragmentOrigin, .usesFontLeading]
+    private let color: NSColor
+    private(set) var text = ""
+    private(set) var font = NSFont.systemFont(ofSize: 12)
+    override var isFlipped: Bool { true }
+
+    init(color: NSColor) {
+        self.color = color
+        super.init(frame: .zero)
+        setAccessibilityElement(true)
+        setAccessibilityRole(.staticText)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) is unavailable") }
+
+    static func height(of text: String, font: NSFont, width: CGFloat) -> CGFloat {
+        ceil((text as NSString).boundingRect(with: NSSize(width: width, height: 10_000), options: options,
+                                             attributes: attributes(font)).height)
+    }
+
+    func show(_ text: String, font: NSFont) {
+        guard text != self.text || font != self.font else { return }
+        self.text = text
+        self.font = font
+        setAccessibilityValue(text)
+        needsDisplay = true
+    }
+
+    override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        needsDisplay = true
+    }
+
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    override func draw(_ dirtyRect: NSRect) {
+        var attributes = Self.attributes(font)
+        attributes[.foregroundColor] = color
+        (text as NSString).draw(with: bounds, options: Self.options, attributes: attributes)
+    }
+
+    private static func attributes(_ font: NSFont) -> [NSAttributedString.Key: Any] {
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.alignment = .center
+        return [.font: font, .paragraphStyle: paragraph]
+    }
 }
 
 @MainActor

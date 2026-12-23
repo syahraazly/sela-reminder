@@ -18,7 +18,7 @@ struct ReminderContent {
             compactTitle = "Postur"
             idleHeading = "Ambil posisi nyaman."
             pendingDescription = "Saatnya menyesuaikan posisi duduk"
-            menuSymbol = "figure.seated.side"
+            menuSymbol = AppIdentity.symbolName
         case .water:
             name = "Minum air putih"
             heading = "Yuk, minum air putih."

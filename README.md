@@ -1,23 +1,33 @@
 
 # Sela
 
-**A gentle reminder to sit up straight and stay hydrated.**
+**Posture and water reminders, a pomodoro timer, and Spotify controls in your Mac's notch area.**
 
-Sela is a lightweight, native macOS menu bar app designed to help you build better daily habits through simple posture and hydration reminders.
+Sela is a native macOS menu bar app. It keeps a small island at the top of the screen that shows your countdown, and opens when it is time to sit up, drink, or take a break. The interface is in Indonesian.
 
-It runs quietly in the background and displays compact, island-style reminders near the top of your screen.
+Built with **Swift** and **AppKit**, without third-party dependencies.
 
-Built with **Swift** and **AppKit**.
+<img src="docs/previews/island-pomodoro-focus.png" width="480" alt="The open island during a focus session, with a countdown, an ASCII goldfish, and track controls">
+
+<img src="docs/previews/pomodoro-light.png" width="420" alt="The Pomodoro tab in the settings window">
 
 ## Features
 
-- **Posture Reminders** — Get reminded to sit up straight throughout the day.
-- **Hydration Reminders** — Stay mindful of your daily water intake.
-- **Customizable Intervals** — Choose from preset intervals or set your own.
-- **Island-Style Notifications** — Receive subtle reminders without disrupting your workflow.
-- **Menu Bar Integration** — Easily access settings and control reminders.
-- **Snooze & Pause** — Pause reminders or snooze them for five minutes.
-- **Optional Sound** — Enable or disable reminder sounds.
+**Reminders**
+- Sit up straight or drink water, every 15, 30, 45, or 60 minutes, or any interval from 1 to 180 minutes.
+- Pause, acknowledge, or snooze for five minutes. A sound is optional.
+
+**Pomodoro**
+- Focus and break sessions, with an alarm when each one ends.
+- An ASCII goldfish swims in the open island while you focus.
+
+**Spotify (optional)**
+- Play a track, album, or playlist while you focus. It pauses when the break starts.
+- Go to the previous or next song from the island.
+- Show synced lyrics line by line.
+
+**Island**
+- Drag the left, right, or bottom edge to resize it. The open and closed island keep separate sizes.
 
 > **Note:** Sela uses time-based reminders. It does not track your actual posture, access your camera, or monitor your water consumption.
 
@@ -32,7 +42,7 @@ Built with **Swift** and **AppKit**.
 ### Download Sela
 
 1. Go to the [Releases](https://github.com/syahraazly/sela-reminder/releases) page.
-2. Download the latest `Sela-*-preview.dmg` file.
+2. Download the `.dmg` file from the latest release.
 3. Double-click the downloaded DMG to open it.
 4. Drag **Sela.app** into the **Applications** folder.
 5. Open **Sela** from Applications.
@@ -84,36 +94,34 @@ For more information, refer to [Apple's official guide](https://support.apple.co
 
 ## How to Use
 
-**1. Choose a Reminder**
+1. Open Sela. In the **Pengingat** tab, choose **Duduk tegak** (posture) or **Minum air putih** (water).
+2. Choose how often to be reminded.
+3. Click **Mulai pengingat**. The settings window closes and the island shows the countdown.
+4. When a reminder appears, confirm it or choose **Tunda 5 menit** to snooze.
 
-Open Sela and select your preferred reminder:
+| To do this | Do this |
+| --- | --- |
+| Open or close the island | Click it |
+| Resize the island | Drag its left, right, or bottom edge |
+| Open settings | Right-click the island and choose **Pengaturan…** |
+| Quit Sela | Open the island and click **Keluar** |
 
-- **Duduk Tegak** — Posture reminder
-- **Minum Air Putih** — Hydration reminder
+The menu bar icon opens the same menu as right-clicking the island. Closing the settings window does not quit Sela.
 
-**2. Set Your Interval**
+## Pomodoro and Spotify
 
-Choose a preset reminder interval or configure a custom duration.
+1. Open Sela and select the **Pomodoro** tab.
+2. Choose your focus and break durations.
+3. Optionally, paste a Spotify track, album, or playlist link. Leave it empty to resume whatever Spotify last played.
+4. Click **Mulai fokus**.
 
-**3. Start Your Reminder**
+When focus ends, Spotify pauses, the alarm sounds, and the break starts. When the break ends, the alarm sounds again and Sela waits for you to start the next session.
 
-Click **Mulai Pengingat** to activate the timer.
+Music requires the Spotify desktop app. The first time, macOS asks whether Sela may control Spotify. You can change this later in **System Settings > Privacy & Security > Automation**. Sela does not need your Spotify login.
 
-Sela will run quietly in the background while you work.
+### Lyrics
 
-**4. Manage Notifications**
-
-When a reminder appears, you can:
-
-- Acknowledge the reminder.
-- Snooze it for five minutes.
-- Pause or resume your reminder from the app.
-
-**5. Access from the Menu Bar**
-
-Use the Sela icon in your macOS menu bar to reopen settings or quit the application.
-
-> Closing the settings window does not quit Sela. Reminders continue while the app is running and your Mac is awake.
+Next to **Lirik lagu** in the settings window, turn on **Tampilkan di island**. Sela sends the song title, artist, album, and duration to [LRCLIB](https://lrclib.net) to find synced lyrics. Nothing is sent while the option is off, and some songs have no lyrics.
 
 ## Build from Source
 
@@ -155,8 +163,8 @@ The generated files will appear in the `dist/` directory:
 ```text
 dist/
 ├── Sela.app
-├── Sela-0.1.0-universal-preview.dmg
-└── Sela-0.1.0-universal-preview.dmg.sha256
+├── Sela-1.1.0-universal-preview.dmg
+└── Sela-1.1.0-universal-preview.dmg.sha256
 ```
 
 File names may vary depending on the application version and supported architectures.

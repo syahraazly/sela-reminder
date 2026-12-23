@@ -30,15 +30,13 @@ public final class ReminderViewModel {
     public var remaining: TimeInterval { engine.remaining }
     public var nextReminderDate: Date? { engine.deadline }
     public var isPreviewing: Bool { engine.isPreviewing }
+    public var isShowingReminder: Bool { engine.isShowingReminder }
     public var soundEnabled: Bool { preferences.soundEnabled }
     public var reminderKind: ReminderKind { preferences.reminderKind }
 
     private var content: ReminderContent { ReminderContent(kind: reminderKind) }
 
-    private var formattedRemaining: String {
-        let seconds = Int(ceil(engine.remaining))
-        return String(format: "%02d:%02d", seconds / 60, seconds % 60)
-    }
+    private var formattedRemaining: String { formatCountdown(engine.remaining) }
 
     private var primaryTitle: String {
         switch engine.state {
@@ -67,7 +65,7 @@ public final class ReminderViewModel {
             selectedInterval: engine.intervalMinutes,
             intervalInput: intervalInput,
             isEditingInterval: isEditingInterval,
-            hint: inputError ?? "1–180 menit. Perubahan mengulang hitungan timer.",
+            hint: inputError ?? "1–180 menit. Timer mulai dari awal.",
             hasInputError: inputError != nil,
             soundEnabled: preferences.soundEnabled,
             selectedReminderKind: reminderKind
@@ -95,11 +93,12 @@ public final class ReminderViewModel {
         }
         return IslandViewState(
             isExpanded: userExpandedIsland, compactTitle: compactTitle,
-            heading: engine.state == .running ? "Masih ada \(formattedRemaining)." : content.idleHeading,
+            heading: engine.state == .running ? formattedRemaining : content.idleHeading,
             subtitle: engine.state == .running
                 ? "Pengingat \(content.name.lowercased()) setiap \(engine.intervalMinutes) menit."
                 : "\(engine.state == .paused ? "Timer dijeda" : "Timer belum dimulai"). Lanjut saat kamu siap.",
-            primaryTitle: primaryTitle, secondaryTitle: "Pengaturan"
+            primaryTitle: primaryTitle, secondaryTitle: "Pengaturan",
+            isCountdownHeading: engine.state == .running
         )
     }
 

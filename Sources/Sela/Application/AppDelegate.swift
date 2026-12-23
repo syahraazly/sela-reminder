@@ -17,6 +17,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         } else {
             let preferences = UserDefaultsReminderPreferences()
             let coordinator = AppCoordinator(viewModel: ReminderViewModel(preferences: preferences),
+                                             pomodoro: PomodoroViewModel(preferences: UserDefaultsPomodoroPreferences()),
+                                             islandPreferences: UserDefaultsIslandPreferences(),
                                              isOffscreen: false, isTesting: false)
             self.coordinator = coordinator
             coordinator.start()

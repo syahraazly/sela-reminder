@@ -58,7 +58,11 @@ SELA
 
 Pengaturan dapat dibuka kembali dari ikon Sela di menu bar.
 Menutup jendela pengaturan tidak menghentikan timer.
-Untuk menghentikan aplikasi, pilih Keluar dari Sela di menu bar.
+Untuk menghentikan aplikasi, klik island lalu pilih Keluar.
+
+Pomodoro ada di tab Pomodoro. Musik dan lirik memerlukan aplikasi Spotify
+dan izin mengontrol Spotify yang diminta macOS saat pertama dipakai.
+Jika lirik dinyalakan, detail lagu dikirim ke lrclib.net.
 
 Memerlukan macOS 14 atau lebih baru. Tidak perlu Xcode atau Terminal.
 Pengingat berbasis waktu, tanpa akses kamera atau deteksi postur.

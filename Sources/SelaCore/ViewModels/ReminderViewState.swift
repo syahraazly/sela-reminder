@@ -23,12 +23,21 @@ public struct ReminderKindOption: Sendable {
 }
 
 public struct IslandViewState {
-    public let isExpanded: Bool
+    public enum Goldfish { case hidden, still, swimming }
+
+    public var isExpanded: Bool
     public let compactTitle: String
     public let heading: String
     public let subtitle: String
     public let primaryTitle: String
     public let secondaryTitle: String
+    /// The heading is only a countdown, so it can be shown large with fixed-width digits.
+    public var isCountdownHeading = false
+    public var goldfish = Goldfish.hidden
+    /// Text between the track buttons: the current lyric or the song title. Nil hides the music strip.
+    public var musicText: String?
+    /// The song's longest line, used to keep the island height steady for the whole song.
+    public var longestMusicText = ""
 }
 
 public struct MenuBarViewState {
