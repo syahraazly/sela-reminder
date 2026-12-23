@@ -36,6 +36,8 @@ final class IslandWindowController: NSObject {
             button.target = self
             button.action = #selector(toggle(_:))
         }
+        contentView.settingsButton.target = self
+        contentView.settingsButton.action = #selector(openSettings(_:))
         contentView.quitButton.target = self
         contentView.quitButton.action = #selector(quit(_:))
         contentView.previousButton.target = self
@@ -149,7 +151,8 @@ final class IslandWindowController: NSObject {
     /// Buttons need the menu too, because they handle their own right clicks.
     func setMenu(_ menu: NSMenu) {
         contentView.menu = menu
-        for button in [contentView.previousButton, contentView.nextButton, contentView.quitButton] { button.menu = menu }
+        for button in [contentView.previousButton, contentView.nextButton,
+                       contentView.settingsButton, contentView.quitButton] { button.menu = menu }
         for button in [contentView.leftButton, contentView.rightButton,
                        contentView.primaryButton, contentView.secondaryButton] { button.menu = menu }
     }
@@ -175,11 +178,15 @@ final class IslandWindowController: NSObject {
         }
     }
 
-    var acceptsQuit: Bool { Date().timeIntervalSince(openedAt) > NSEvent.doubleClickInterval }
+    var acceptsCornerClicks: Bool { Date().timeIntervalSince(openedAt) > NSEvent.doubleClickInterval }
 
-    /// Opening can bring this button under the pointer, so the second half of a double click must not quit.
+    /// Opening can bring the corner buttons under the pointer, so the second half of a double click must not press them.
     @objc private func quit(_ sender: Any?) {
-        if acceptsQuit { NSApp.terminate(nil) }
+        if acceptsCornerClicks { NSApp.terminate(nil) }
+    }
+
+    @objc private func openSettings(_ sender: Any?) {
+        if acceptsCornerClicks { viewModel.openSettings() }
     }
 
     @objc private func previousTrack(_ sender: Any?) { viewModel.previousTrack() }

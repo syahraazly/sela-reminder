@@ -85,6 +85,7 @@ final class AppCoordinator {
             scheduleNextLyric()
             if !isTesting { spotify.setTracking(lyrics.isEnabled) }
         }
+        island.onOpenSettings = { [weak self] in self?.settingsController.show(tab: $0 ? .pomodoro : .reminder) }
         pomodoro.onRequestSettings = { [weak self] in self?.settingsController.show(tab: .pomodoro) }
         viewModel.onRequestSettings = { [weak self] focusInterval in
             self?.settingsController.show(focusInterval: focusInterval)

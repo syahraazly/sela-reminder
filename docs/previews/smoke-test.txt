@@ -105,16 +105,19 @@ PASS: Grabbing an edge does not press a button
 PASS: Dragging a side widens the closed island only
 PASS: Dragging the bottom edge makes the closed island taller
 PASS: The open island keeps its own size
+PASS: Open island has a settings button
 PASS: Open island has a quit button
-PASS: Quit ignores the double click that opened the island
+PASS: Corner buttons ignore the double click that opened the island
 PASS: Open island follows the pointer: wide
-PASS: Quit button fits the open island: wide
+PASS: Corner buttons fit the open island: wide
 PASS: Open island follows the pointer: tall
-PASS: Quit button fits the open island: tall
+PASS: Corner buttons fit the open island: tall
 PASS: Open island follows the pointer: large
-PASS: Quit button fits the open island: large
+PASS: Corner buttons fit the open island: large
 PASS: Open island stops at a usable minimum
-PASS: Quit button fits the open island: small
+PASS: Corner buttons fit the open island: small
+PASS: Island settings button opens the matching tab
+PASS: Opening settings keeps the timer running and closes the island
 PASS: Island never exceeds the screen
 PASS: Island size persists
 PASS: Quit button shows only when open

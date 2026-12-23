@@ -167,7 +167,7 @@ struct PomodoroTests {
         #expect(test.island.size(expanded: false) == IslandSize())
         #expect(test.island.hasCustomSize)
         test.island.resize(IslandSize(width: -5, height: 99), expanded: true)
-        #expect(test.island.size(expanded: true) == IslandSize(width: 0.8, height: 2.5))
+        #expect(test.island.size(expanded: true) == IslandSize(width: 0.85, height: 2.5))
         test.islandPreferences.compactSize = IslandSize(width: 0, height: 0)
         #expect(test.island.size(expanded: false) == IslandSize(width: 0.75, height: 1))
         test.island.resetSize()
@@ -270,6 +270,26 @@ struct PomodoroTests {
         test.island.close()
         #expect(!test.pomodoro.isActive)
         #expect(test.events.last == "silence")
+    }
+
+    @Test func openingSettingsNeverStopsATimerOrAnswersAnAlarm() {
+        let test = Fixture()
+        var opened: [Bool] = []
+        test.island.onOpenSettings = { opened.append($0) }
+        test.pomodoro.startFocus()
+        test.island.open()
+        test.island.openSettings()
+        #expect(test.pomodoro.state == .focusing)
+        #expect(!test.island.state.isExpanded)
+        test.advance(1_500)
+        test.island.openSettings()
+        #expect(test.pomodoro.alarm == .focusEnded)
+        #expect(test.island.state.isExpanded)
+        test.pomodoro.stop()
+        test.reminder.preview()
+        test.island.openSettings()
+        #expect(test.reminder.isShowingReminder)
+        #expect(opened == [true, true, false])
     }
 
     @Test func preferencesPersistAndRejectBadDurations() throws {

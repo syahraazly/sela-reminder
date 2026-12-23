@@ -29,4 +29,4 @@ Design Read: utilitas native macOS untuk pengguna MacBook yang menginginkan peng
 - Timer dan tombol Mulai berada dalam satu panel di urutan pertama pada kedua tab, karena memulai timer adalah keputusan utama di jendela ini.
 - Pengaturan memakai satu grid: nama di kiri, kontrol di kolom kanan. Posisi panel dan baris sama di kedua tab.
 - Pilihan yang saling meniadakan digabung menjadi satu kontrol bersegmen. Pilihan aktif dibedakan lewat kontras terang-gelap dan label aksesibilitas, menggantikan tanda centang.
-- Island terbuka menampilkan hitungan waktu sekali saja, dalam ukuran besar dengan digit berlebar tetap. Tombol Keluar menempati pojok kanan yang sebelumnya mengulang waktu.
+- Island terbuka menampilkan hitungan waktu sekali saja, dalam ukuran besar dengan digit berlebar tetap. Tombol Pengaturan (ikon gerigi) dan Keluar menempati pojok kanan yang sebelumnya mengulang waktu.

@@ -5,6 +5,8 @@ public final class IslandViewModel {
     public var onChange: (() -> Void)?
     public var onNextTrack: (() -> Void)?
     public var onPreviousTrack: (() -> Void)?
+    /// Passes whether the pomodoro settings are the relevant ones.
+    public var onOpenSettings: ((Bool) -> Void)?
 
     private let reminder: ReminderViewModel
     private let pomodoro: PomodoroViewModel
@@ -42,7 +44,8 @@ public final class IslandViewModel {
     }
 
     private static func clamp(_ size: IslandSize, expanded: Bool) -> IslandSize {
-        let width = expanded ? 0.8...2.5 : 0.75...6
+        // Narrower than this, the corner buttons would slide under the notch.
+        let width = expanded ? 0.85...2.5 : 0.75...6
         let height = expanded ? 0.8...2.5 : 1...2
         return IslandSize(width: min(width.upperBound, max(width.lowerBound, size.width)),
                           height: min(height.upperBound, max(height.lowerBound, size.height)))
@@ -92,6 +95,13 @@ public final class IslandViewModel {
         guard showsPomodoro else { reminder.closeIsland(); return }
         isPomodoroExpanded = false
         if pomodoro.alarm != nil { pomodoro.dismissAlarm() } else { onChange?() }
+    }
+
+    /// Timers keep running. An alarm or reminder stays open, because closing it would answer it.
+    public func openSettings() {
+        let showsPomodoro = showsPomodoro
+        if pomodoro.alarm == nil && !reminder.isShowingReminder { close() }
+        onOpenSettings?(showsPomodoro)
     }
 
     public func performPrimaryAction() {

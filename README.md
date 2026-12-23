@@ -103,7 +103,7 @@ For more information, refer to [Apple's official guide](https://support.apple.co
 | --- | --- |
 | Open or close the island | Click it |
 | Resize the island | Drag its left, right, or bottom edge |
-| Open settings | Right-click the island and choose **Pengaturan…** |
+| Open settings | Open the island and click the gear. Timers keep running |
 | Quit Sela | Open the island and click **Keluar** |
 
 The menu bar icon opens the same menu as right-clicking the island. Closing the settings window does not quit Sela.
@@ -163,8 +163,8 @@ The generated files will appear in the `dist/` directory:
 ```text
 dist/
 ├── Sela.app
-├── Sela-1.1.0-universal-preview.dmg
-└── Sela-1.1.0-universal-preview.dmg.sha256
+├── Sela-1.2.0-universal-preview.dmg
+└── Sela-1.2.0-universal-preview.dmg.sha256
 ```
 
 File names may vary depending on the application version and supported architectures.

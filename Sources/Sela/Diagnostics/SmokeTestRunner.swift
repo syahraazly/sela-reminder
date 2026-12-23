@@ -355,10 +355,17 @@ final class SmokeTestRunner {
             let quit = view.quitButton
             let center = view.convert(NSPoint(x: quit.frame.midX, y: quit.frame.midY), to: view.superview)
             return !quit.isHidden && view.hitTest(center) === quit && quit.target === island
-                && quit.frame.minX >= (view.bounds.width + 200) / 2 && view.rightButton.isHidden
+                && view.rightButton.isHidden
         }
+        func settingsIsUsable() -> Bool {
+            let gear = view.settingsButton
+            let center = view.convert(NSPoint(x: gear.frame.midX, y: gear.frame.midY), to: view.superview)
+            return !gear.isHidden && view.hitTest(center) === gear && gear.frame.maxX < view.quitButton.frame.minX
+                && gear.frame.minX >= (view.bounds.width + 200) / 2
+        }
+        check(settingsIsUsable(), "Open island has a settings button")
         check(quitIsUsable(), "Open island has a quit button")
-        check(!island.acceptsQuit, "Quit ignores the double click that opened the island")
+        check(!island.acceptsCornerClicks, "Corner buttons ignore the double click that opened the island")
         for (name, edges, x, y) in [("wide", IslandView.Edges.left, CGFloat(-150), CGFloat(0)), ("tall", .bottom, 0, -140),
                                     ("large", [.right, .bottom], 160, -160), ("small", [.right, .bottom], -400, 400)] {
             coordinator.island.resetSize()
@@ -367,11 +374,21 @@ final class SmokeTestRunner {
                 check(near(panel.frame.width, open.width + abs(x) * 2) && near(panel.frame.height, open.height - y)
                       && near(panel.frame.midX, open.midX) && panel.frame.maxY == open.maxY, "Open island follows the pointer: \(name)")
             } else { check(panel.frame.width >= 380 && panel.frame.height > 150, "Open island stops at a usable minimum") }
-            check(quitIsUsable(), "Quit button fits the open island: \(name)")
+            check(quitIsUsable() && settingsIsUsable(), "Corner buttons fit the open island: \(name)")
             if name == "large" { view.highlight(edges) }
             try shoot(name)
             view.highlight([])
         }
+        let settings = coordinator.settingsController
+        settings.window.onEscape?()
+        settings.select(.reminder)
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: NSEvent.doubleClickInterval + 0.1))
+        view.settingsButton.performClick(nil)
+        check(settings.presentationRequested && !settings.pomodoroController.contentView.isHidden,
+              "Island settings button opens the matching tab")
+        check(coordinator.pomodoro.state == .focusing && !coordinator.island.state.isExpanded,
+              "Opening settings keeps the timer running and closes the island")
+        island.open()
         drag(.right, 5_000, 0)
         check(NSScreen.main.map { panel.frame.width <= $0.frame.width } ?? true, "Island never exceeds the screen")
         coordinator.pomodoro.stop()

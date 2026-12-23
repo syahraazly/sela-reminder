@@ -5,6 +5,7 @@ import SelaCore
 final class IslandView: IslandSurface {
     let leftButton = ActionButton(AppIdentity.name, style: .bare)
     let rightButton = ActionButton("30:00", style: .bare)
+    let settingsButton = ActionButton("", style: .islandSecondary)
     let quitButton = ActionButton("Keluar", style: .islandSecondary)
     let primaryButton = ActionButton("Sudah tegak", style: .islandPrimary)
     let secondaryButton = ActionButton("Tunda 5 menit", style: .islandSecondary)
@@ -46,6 +47,10 @@ final class IslandView: IslandSurface {
         addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseMoved, .mouseEnteredAndExited, .activeAlways, .inVisibleRect],
                                        owner: self, userInfo: nil))
         addSubview(goldfishView)
+        addSubview(settingsButton)
+        settingsButton.symbolName = "gearshape.fill"
+        settingsButton.setAccessibilityLabel("Buka pengaturan")
+        settingsButton.toolTip = "Pengaturan"
         addSubview(quitButton)
         quitButton.setAccessibilityLabel("Keluar dari \(AppIdentity.name)")
         quitButton.toolTip = "Keluar dari \(AppIdentity.name)"
@@ -60,7 +65,8 @@ final class IslandView: IslandSurface {
         primaryButton.nextKeyView = secondaryButton
         secondaryButton.nextKeyView = previousButton
         previousButton.nextKeyView = nextButton
-        nextButton.nextKeyView = quitButton
+        nextButton.nextKeyView = settingsButton
+        settingsButton.nextKeyView = quitButton
         quitButton.nextKeyView = leftButton
     }
 
@@ -78,8 +84,9 @@ final class IslandView: IslandSurface {
         leftButton.frame = NSRect(x: 8 * scale, y: 2, width: 66 * scale, height: wingHeight)
         rightButton.frame = NSRect(x: width - 76 * scale, y: 2, width: 68 * scale, height: wingHeight)
         let margin = 24 * scale
-        // Open, the heading already tells the time, so the right corner holds the quit button instead.
+        // Open, the heading already tells the time, so the right corner holds settings and quit instead.
         rightButton.isHidden = state.isExpanded
+        settingsButton.isHidden = !state.isExpanded
         quitButton.isHidden = !state.isExpanded
         leftButton.isLeadingAligned = state.isExpanded
         if state.isExpanded {
@@ -87,6 +94,9 @@ final class IslandView: IslandSurface {
             let quitSize = NSSize(width: max(48, 58 * scale), height: min(wingHeight, 24 * scale))
             quitButton.frame = NSRect(x: width - margin - quitSize.width, y: 2 + (wingHeight - quitSize.height) / 2,
                                       width: quitSize.width, height: quitSize.height)
+            let settingsWidth = max(28, 30 * scale)
+            settingsButton.frame = NSRect(x: quitButton.frame.minX - 6 * scale - settingsWidth, y: quitButton.frame.minY,
+                                          width: settingsWidth, height: quitSize.height)
         }
         headingLabel.font = state.isCountdownHeading
             ? .monospacedDigitSystemFont(ofSize: 38 * scale, weight: .medium)
@@ -201,6 +211,7 @@ final class IslandView: IslandSurface {
         // Small text stops shrinking at 11 pt to stay readable.
         func size(_ base: CGFloat) -> CGFloat { max(11, base * scale) }
         leftButton.font = .systemFont(ofSize: size(11), weight: .semibold)
+        settingsButton.font = .systemFont(ofSize: size(12), weight: .semibold)
         quitButton.font = .systemFont(ofSize: size(11), weight: .semibold)
         rightButton.font = .monospacedDigitSystemFont(ofSize: size(11), weight: .medium)
         for button in [previousButton, nextButton] {

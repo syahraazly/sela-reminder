@@ -114,7 +114,7 @@ final class ActionButton: NSButton {
         let size = text.size(withAttributes: attributes)
         var textX = isLeadingAligned ? 0 : (bounds.width - size.width) / 2
         if let icon = icon(color: foreground) {
-            let gap: CGFloat = 3
+            let gap: CGFloat = title.isEmpty ? 0 : 3
             let iconX = isLeadingAligned ? 0 : (bounds.width - icon.size.width - gap - size.width) / 2
             textX = iconX + icon.size.width + gap
             icon.draw(in: NSRect(x: iconX, y: (bounds.height - icon.size.height) / 2,

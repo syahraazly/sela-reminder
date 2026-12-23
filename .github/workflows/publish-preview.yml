@@ -4,9 +4,9 @@ name: Publish DMG preview
   workflow_dispatch:
     inputs:
       version:
-        description: Versi preview, misalnya 1.1.0
+        description: Versi preview, misalnya 1.2.0
         required: true
-        default: "1.1.0"
+        default: "1.2.0"
         type: string
 
 permissions:
